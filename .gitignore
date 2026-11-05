@@ -147,3 +147,28 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Certificates and keys (Aiven CA cert, etc.)
+*.pem
+*.key
+*.crt
+
+# Angular
+.angular/
+out-tsc/
+
+# Server build output (if your tsconfig outputs here)
+build/
+
+# Database backups and local data
+*.sql.bak
+*.dump
+*.sqlite
+
+# Editor and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
