@@ -10,7 +10,7 @@ export const pool = createPool({
   database: process.env.DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
-  dateStrings: ['DATE'],
+  dateStrings: true,
   ssl: process.env.DB_CA_PATH
     ? { ca: fs.readFileSync(process.env.DB_CA_PATH) }
     : undefined,
