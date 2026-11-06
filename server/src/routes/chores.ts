@@ -4,6 +4,7 @@ import { pool } from '../db';
 
 const router = Router();
 
+// get
 router.get('/', async (_req, res) => {
   try {
     const [rows] = await pool.query<RowDataPacket[]>(
@@ -16,6 +17,7 @@ router.get('/', async (_req, res) => {
   }
 });
 
+// create
 router.post('/', async (req, res) => {
   const { title, assigned_to, due_date } = req.body ?? {};
   if (typeof title !== 'string' || !title.trim()) {
@@ -38,6 +40,7 @@ router.post('/', async (req, res) => {
   }
 });
 
+// update
 router.put('/:id', async (req, res) => {
   const { title, assigned_to, due_date, is_done } = req.body ?? {};
   if (typeof title !== 'string' || !title.trim()) {
@@ -64,6 +67,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
+// delete
 router.delete('/:id', async (req, res) => {
   try {
     const [result] = await pool.execute<ResultSetHeader>(
