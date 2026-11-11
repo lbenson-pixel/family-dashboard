@@ -19,7 +19,7 @@ router.post('/login', async (req, res) => {
   }
   try {
     const [rows] = await pool.execute<RowDataPacket[]>(
-      'SELECT id, email, password_hash FROM users WHERE email = ?',
+      'SELECT id, email, password_hash, role FROM users WHERE email = ?',
       [email.trim().toLowerCase()]
     );
     const user = rows[0];
@@ -29,11 +29,11 @@ router.post('/login', async (req, res) => {
       return;
     }
     const token = jwt.sign(
-      { userId: user.id, email: user.email },
+      { userId: user.id, email: user.email, role: user.role },
       process.env.JWT_SECRET as string,
       { expiresIn: (process.env.JWT_EXPIRES_IN ?? '8h') as jwt.SignOptions['expiresIn'] }
     );
-    res.json({ token, user: { id: user.id, email: user.email } });
+    res.json({ token, user: { id: user.id, email: user.email, role: user.role } });
   } catch (err) {
     sendDbError(res, err);
   }

@@ -1,10 +1,11 @@
 import { Router } from 'express';
 import { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '../db';
+import { requireRole } from '../auth';
+import { sendDbError } from '../errors';
 
 const router = Router();
 
-// get
 router.get('/', async (_req, res) => {
   try {
     const [rows] = await pool.query<RowDataPacket[]>(
@@ -12,13 +13,11 @@ router.get('/', async (_req, res) => {
     );
     res.json(rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Database error' });
+    sendDbError(res, err);
   }
 });
 
-// create
-router.post('/', async (req, res) => {
+router.post('/', requireRole('parent'), async (req, res) => {
   const { title, assigned_to, due_date } = req.body ?? {};
   if (typeof title !== 'string' || !title.trim()) {
     res.status(400).json({ error: 'title is required' });
@@ -35,40 +34,51 @@ router.post('/', async (req, res) => {
     );
     res.status(201).json(rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Database error' });
+    sendDbError(res, err);
   }
 });
 
-// update
 router.put('/:id', async (req, res) => {
-  const { title, assigned_to, due_date, is_done } = req.body ?? {};
-  if (typeof title !== 'string' || !title.trim()) {
-    res.status(400).json({ error: 'title is required' });
-    return;
-  }
+  const id = Number(req.params.id);
+  const isChild = req.user?.role !== 'parent';
   try {
-    const [result] = await pool.execute<ResultSetHeader>(
-      'UPDATE chores SET title = ?, assigned_to = ?, due_date = ?, is_done = ? WHERE id = ?',
-      [title.trim(), assigned_to ?? null, due_date ?? null, is_done ? 1 : 0, Number(req.params.id)]
-    );
+    let result: ResultSetHeader;
+
+    if (isChild) {
+      // Children may only change the done flag. Any other field in the body is ignored.
+      const { is_done } = req.body ?? {};
+      if (typeof is_done !== 'boolean') {
+        res.status(400).json({ error: 'is_done (true or false) is required' });
+        return;
+      }
+      [result] = await pool.execute<ResultSetHeader>(
+        'UPDATE chores SET is_done = ? WHERE id = ?',
+        [is_done ? 1 : 0, id]
+      );
+    } else {
+      const { title, assigned_to, due_date, is_done } = req.body ?? {};
+      if (typeof title !== 'string' || !title.trim()) {
+        res.status(400).json({ error: 'title is required' });
+        return;
+      }
+      [result] = await pool.execute<ResultSetHeader>(
+        'UPDATE chores SET title = ?, assigned_to = ?, due_date = ?, is_done = ? WHERE id = ?',
+        [title.trim(), assigned_to ?? null, due_date ?? null, is_done ? 1 : 0, id]
+      );
+    }
+
     if (result.affectedRows === 0) {
       res.status(404).json({ error: 'Chore not found' });
       return;
     }
-    const [rows] = await pool.execute<RowDataPacket[]>(
-      'SELECT * FROM chores WHERE id = ?',
-      [Number(req.params.id)]
-    );
+    const [rows] = await pool.execute<RowDataPacket[]>('SELECT * FROM chores WHERE id = ?', [id]);
     res.json(rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Database error' });
+    sendDbError(res, err);
   }
 });
 
-// delete
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireRole('parent'), async (req, res) => {
   try {
     const [result] = await pool.execute<ResultSetHeader>(
       'DELETE FROM chores WHERE id = ?',
@@ -80,8 +90,7 @@ router.delete('/:id', async (req, res) => {
     }
     res.status(204).send();
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Database error' });
+    sendDbError(res, err);
   }
 });
 
