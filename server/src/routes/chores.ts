@@ -45,6 +45,7 @@ router.put('/:id', async (req, res) => {
     let result: ResultSetHeader;
 
     if (isChild) {
+      // Children may only change the done flag. Any other field in the body is ignored.
       const { is_done } = req.body ?? {};
       if (typeof is_done !== 'boolean') {
         res.status(400).json({ error: 'is_done (true or false) is required' });
