@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '../db';
+import { requireRole } from '../auth';
 import { sendDbError } from '../errors';
 
 const router = Router();
@@ -24,7 +25,7 @@ router.get('/', async (_req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', requireRole('parent'), async (req, res) => {
   const problem = validate(req.body);
   if (problem) { res.status(400).json({ error: problem }); return; }
   const { name, color } = req.body;
@@ -42,7 +43,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireRole('parent'), async (req, res) => {
   const problem = validate(req.body);
   if (problem) { res.status(400).json({ error: problem }); return; }
   const { name, color } = req.body;
@@ -62,7 +63,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireRole('parent'), async (req, res) => {
   try {
     const [result] = await pool.execute<ResultSetHeader>(
       'DELETE FROM family_members WHERE id = ?', [Number(req.params.id)]
