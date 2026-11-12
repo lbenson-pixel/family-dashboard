@@ -18,7 +18,8 @@ export class AuthService {
   private tokenSignal = signal<string | null>(this.readToken());
 
   readonly isLoggedIn = computed(() => this.tokenSignal() !== null);
-
+readonly role = computed(() => this.decodeRole(this.tokenSignal()));
+readonly isParent = computed(() => this.role() === 'parent');
   get token(): string | null {
     return this.tokenSignal();
   }
@@ -44,9 +45,20 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
-  private readToken(): string | null {
+    private readToken(): string | null {
     try {
       return localStorage.getItem(TOKEN_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  private decodeRole(token: string | null): 'parent' | 'child' | null {
+    if (!token) return null;
+    try {
+      const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(part));
+      return payload.role === 'parent' ? 'parent' : 'child';
     } catch {
       return null;
     }

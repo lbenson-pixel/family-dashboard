@@ -3,11 +3,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { AuthService } from '../auth.service';
 import { ChoresListComponent } from '../chores-list/chores-list.component';
+import { ShoppingListComponent } from '../shopping-list/shopping-list.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [MatToolbarModule, MatButtonModule, ChoresListComponent],
+  imports: [MatToolbarModule, MatButtonModule, ChoresListComponent, ShoppingListComponent],
   template: `
     <mat-toolbar color="primary">
       <span>Family Dashboard</span>
@@ -16,11 +17,20 @@ import { ChoresListComponent } from '../chores-list/chores-list.component';
     </mat-toolbar>
     <main>
       <app-chores-list />
+      <app-shopping-list />
     </main>
   `,
   styles: `
     .spacer { flex: 1; }
-    main { max-width: 720px; margin: 24px auto; padding: 0 16px; }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      align-items: start;
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
   `,
 })
 export class DashboardComponent {

@@ -5,6 +5,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { AuthService } from '../auth.service';
 import { Chore, ChoresService } from '../chores.service';
 
 @Component({
@@ -24,13 +25,15 @@ import { Chore, ChoresService } from '../chores.service';
         <mat-card-title>Chores</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        <div class="add-row">
-          <mat-form-field appearance="outline">
-            <mat-label>New chore</mat-label>
-            <input matInput #titleInput (keyup.enter)="add(titleInput)" />
-          </mat-form-field>
-          <button mat-flat-button (click)="add(titleInput)">Add</button>
-        </div>
+        @if (auth.isParent()) {
+          <div class="add-row">
+            <mat-form-field appearance="outline">
+              <mat-label>New chore</mat-label>
+              <input matInput #titleInput (keyup.enter)="add(titleInput)" />
+            </mat-form-field>
+            <button mat-flat-button (click)="add(titleInput)">Add</button>
+          </div>
+        }
 
         @if (error()) {
           <p class="error">{{ error() }}</p>
@@ -49,9 +52,11 @@ import { Chore, ChoresService } from '../chores.service';
                 <span [class.done]="!!chore.is_done">{{ chore.title }}</span>
               </mat-checkbox>
               <span class="due">{{ chore.due_date }}</span>
-              <button mat-icon-button aria-label="Delete chore" (click)="remove(chore)">
-                <mat-icon>delete</mat-icon>
-              </button>
+              @if (auth.isParent()) {
+                <button mat-icon-button aria-label="Delete chore" (click)="remove(chore)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              }
             </li>
           }
         </ul>
@@ -71,6 +76,7 @@ import { Chore, ChoresService } from '../chores.service';
 })
 export class ChoresListComponent implements OnInit {
   private api = inject(ChoresService);
+  protected auth = inject(AuthService);
 
   chores = signal<Chore[]>([]);
   loading = signal(true);
