@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '../db';
+import { requireRole } from '../auth';
 import { sendDbError } from '../errors';
 
 const router = Router();
@@ -37,17 +38,34 @@ router.post('/', async (req, res) => {
 });
 
 router.put('/:id', async (req, res) => {
-  const { name, quantity, is_bought } = req.body ?? {};
-  if (typeof name !== 'string' || !name.trim()) {
-    res.status(400).json({ error: 'name is required' });
-    return;
-  }
   const id = Number(req.params.id);
+  const isChild = req.user?.role !== 'parent';
   try {
-    const [result] = await pool.execute<ResultSetHeader>(
-      'UPDATE shopping_items SET name = ?, quantity = ?, is_bought = ? WHERE id = ?',
-      [name.trim(), quantity ?? null, is_bought ? 1 : 0, id]
-    );
+    let result: ResultSetHeader;
+
+    if (isChild) {
+      // Children may only mark items bought or not bought.
+      const { is_bought } = req.body ?? {};
+      if (typeof is_bought !== 'boolean') {
+        res.status(400).json({ error: 'is_bought (true or false) is required' });
+        return;
+      }
+      [result] = await pool.execute<ResultSetHeader>(
+        'UPDATE shopping_items SET is_bought = ? WHERE id = ?',
+        [is_bought ? 1 : 0, id]
+      );
+    } else {
+      const { name, quantity, is_bought } = req.body ?? {};
+      if (typeof name !== 'string' || !name.trim()) {
+        res.status(400).json({ error: 'name is required' });
+        return;
+      }
+      [result] = await pool.execute<ResultSetHeader>(
+        'UPDATE shopping_items SET name = ?, quantity = ?, is_bought = ? WHERE id = ?',
+        [name.trim(), quantity ?? null, is_bought ? 1 : 0, id]
+      );
+    }
+
     if (result.affectedRows === 0) { res.status(404).json({ error: 'Item not found' }); return; }
     const [rows] = await pool.execute<RowDataPacket[]>(
       'SELECT * FROM shopping_items WHERE id = ?', [id]
@@ -58,7 +76,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireRole('parent'), async (req, res) => {
   try {
     const [result] = await pool.execute<ResultSetHeader>(
       'DELETE FROM shopping_items WHERE id = ?', [Number(req.params.id)]

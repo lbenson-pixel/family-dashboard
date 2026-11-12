@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '../db';
+import { requireRole } from '../auth';
 import { sendDbError } from '../errors';
 
 const router = Router();
@@ -17,15 +18,22 @@ router.get('/', async (_req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const { body, author_id } = req.body ?? {};
+  const { body } = req.body ?? {};
   if (typeof body !== 'string' || !body.trim()) {
     res.status(400).json({ error: 'body is required' });
     return;
   }
   try {
+    // The author is the family member linked to the logged-in account, never taken from the request.
+    const [users] = await pool.execute<RowDataPacket[]>(
+      'SELECT member_id FROM users WHERE id = ?',
+      [req.user?.userId ?? null]
+    );
+    const authorId = users[0]?.member_id ?? null;
+
     const [result] = await pool.execute<ResultSetHeader>(
       'INSERT INTO notes (body, author_id) VALUES (?, ?)',
-      [body.trim(), author_id ?? null]
+      [body.trim(), authorId]
     );
     const [rows] = await pool.execute<RowDataPacket[]>(
       'SELECT * FROM notes WHERE id = ?', [result.insertId]
@@ -36,8 +44,8 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.put('/:id', async (req, res) => {
-  const { body, author_id } = req.body ?? {};
+router.put('/:id', requireRole('parent'), async (req, res) => {
+  const { body } = req.body ?? {};
   if (typeof body !== 'string' || !body.trim()) {
     res.status(400).json({ error: 'body is required' });
     return;
@@ -45,8 +53,8 @@ router.put('/:id', async (req, res) => {
   const id = Number(req.params.id);
   try {
     const [result] = await pool.execute<ResultSetHeader>(
-      'UPDATE notes SET body = ?, author_id = ? WHERE id = ?',
-      [body.trim(), author_id ?? null, id]
+      'UPDATE notes SET body = ? WHERE id = ?',
+      [body.trim(), id]
     );
     if (result.affectedRows === 0) { res.status(404).json({ error: 'Note not found' }); return; }
     const [rows] = await pool.execute<RowDataPacket[]>('SELECT * FROM notes WHERE id = ?', [id]);
@@ -56,7 +64,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireRole('parent'), async (req, res) => {
   try {
     const [result] = await pool.execute<ResultSetHeader>(
       'DELETE FROM notes WHERE id = ?', [Number(req.params.id)]
