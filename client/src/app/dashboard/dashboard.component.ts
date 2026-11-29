@@ -5,6 +5,7 @@ import { AuthService } from '../auth.service';
 import { CalendarComponent } from '../calendar/calendar.component';
 import { ChoresListComponent } from '../chores-list/chores-list.component';
 import { FamilyMembersComponent } from '../family-members/family-members.component';
+import { NotesComponent } from '../notes/notes.component';
 import { ShoppingListComponent } from '../shopping-list/shopping-list.component';
 
 @Component({
@@ -16,6 +17,7 @@ import { ShoppingListComponent } from '../shopping-list/shopping-list.component'
     CalendarComponent,
     ChoresListComponent,
     FamilyMembersComponent,
+    NotesComponent,
     ShoppingListComponent,
   ],
   template: `
@@ -28,6 +30,7 @@ import { ShoppingListComponent } from '../shopping-list/shopping-list.component'
       <app-calendar />
       <app-chores-list />
       <app-shopping-list />
+      <app-notes />
       <app-family-members />
     </main>
   `,
