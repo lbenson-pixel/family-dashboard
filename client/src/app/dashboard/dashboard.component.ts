@@ -4,6 +4,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { AuthService } from '../auth.service';
 import { CalendarComponent } from '../calendar/calendar.component';
 import { ChoresListComponent } from '../chores-list/chores-list.component';
+import { FamilyMembersComponent } from '../family-members/family-members.component';
 import { ShoppingListComponent } from '../shopping-list/shopping-list.component';
 
 @Component({
@@ -14,6 +15,7 @@ import { ShoppingListComponent } from '../shopping-list/shopping-list.component'
     MatButtonModule,
     CalendarComponent,
     ChoresListComponent,
+    FamilyMembersComponent,
     ShoppingListComponent,
   ],
   template: `
@@ -26,6 +28,7 @@ import { ShoppingListComponent } from '../shopping-list/shopping-list.component'
       <app-calendar />
       <app-chores-list />
       <app-shopping-list />
+      <app-family-members />
     </main>
   `,
   styles: `
