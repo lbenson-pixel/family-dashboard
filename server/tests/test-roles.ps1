@@ -1,4 +1,4 @@
-$base = 'http://localhost:3000/api'
+$base = if ($env:API_BASE) { $env:API_BASE } else { 'http://localhost:3000/api' }
 $json = 'application/json'
 $script:pass = 0
 $script:fail = 0

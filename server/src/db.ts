@@ -1,6 +1,19 @@
 import 'dotenv/config';
 import fs from 'fs';
-import { createPool } from 'mysql2/promise';
+import { PoolOptions, createPool } from 'mysql2/promise';
+
+function sslOptions(): PoolOptions['ssl'] {
+  if (process.env.DB_CA) {
+    return { ca: process.env.DB_CA.replace(/\\n/g, '\n') };
+  }
+  if (process.env.DB_CA_PATH) {
+    return { ca: fs.readFileSync(process.env.DB_CA_PATH) };
+  }
+  if (process.env.DB_SSL === 'true') {
+    return { minVersion: 'TLSv1.2', rejectUnauthorized: true };
+  }
+  return undefined;
+}
 
 export const pool = createPool({
   host: process.env.DB_HOST,
@@ -11,7 +24,5 @@ export const pool = createPool({
   waitForConnections: true,
   connectionLimit: 10,
   dateStrings: true,
-  ssl: process.env.DB_CA_PATH
-    ? { ca: fs.readFileSync(process.env.DB_CA_PATH) }
-    : undefined,
+  ssl: sslOptions(),
 });
