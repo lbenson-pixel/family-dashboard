@@ -2,13 +2,20 @@ import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { AuthService } from '../auth.service';
+import { CalendarComponent } from '../calendar/calendar.component';
 import { ChoresListComponent } from '../chores-list/chores-list.component';
 import { ShoppingListComponent } from '../shopping-list/shopping-list.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [MatToolbarModule, MatButtonModule, ChoresListComponent, ShoppingListComponent],
+  imports: [
+    MatToolbarModule,
+    MatButtonModule,
+    CalendarComponent,
+    ChoresListComponent,
+    ShoppingListComponent,
+  ],
   template: `
     <mat-toolbar color="primary">
       <span>Family Dashboard</span>
@@ -16,6 +23,7 @@ import { ShoppingListComponent } from '../shopping-list/shopping-list.component'
       <button mat-button (click)="auth.logout()">Log out</button>
     </mat-toolbar>
     <main>
+      <app-calendar />
       <app-chores-list />
       <app-shopping-list />
     </main>
@@ -31,6 +39,7 @@ import { ShoppingListComponent } from '../shopping-list/shopping-list.component'
       margin: 24px auto;
       padding: 0 16px;
     }
+    app-calendar { grid-column: 1 / -1; }
   `,
 })
 export class DashboardComponent {
