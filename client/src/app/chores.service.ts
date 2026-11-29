@@ -22,8 +22,8 @@ export class ChoresService {
     return this.http.get<Chore[]>(this.url);
   }
 
-  create(title: string): Observable<Chore> {
-    return this.http.post<Chore>(this.url, { title });
+  create(title: string, assigned_to: number | null): Observable<Chore> {
+    return this.http.post<Chore>(this.url, { title, assigned_to });
   }
 
   update(chore: Chore): Observable<Chore> {
